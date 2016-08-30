@@ -24,7 +24,7 @@ gem 'sprockets-exporters', github: 'hansottowirtz/sprockets-exporters', branch: 
 gem 'sprockets-rails', '>= 3.1.0'
 ```
 
-If you rely on `sass-rails`, make sure it is '>= 5.0.6', otherwise sprockets will complain.
+If you rely on `sass-rails`, make sure it is `>= 5.0.6`, otherwise sprockets will complain.
 
 Then, in your `application.rb`:
 
