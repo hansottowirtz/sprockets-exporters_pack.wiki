@@ -12,8 +12,116 @@ In Nginx, when you have `gzip_static on;`, that's exactly what happens. When it 
 
 If the file isn't there, it will just send the `application-4..3.js` file, without the `Content-Encoding` header. (Except if you use `gzip on;`, then it will compress the `application-4..3.js` on the fly).
 
-The newer browsers will send a longer header: `Accept-Encoding: gzip, br`. So now we can choose.
+The newer browsers will send a longer header: `Accept-Encoding: gzip, br`. Now we can choose.
 
 With a new pull request of [Sprockets](https://github.com/rails/sprockets/pull/372), you can now hook into the precompiling process by adding an Exporter.
+
+To install this version of sprockets, you will need to add this to your `Gemfile`:
+
+```ruby
+gem 'sprockets', github: 'hansottowirtz/sprockets'
+gem 'sprockets-exporters', github: 'hansottowirtz/sprockets-exporters', branch: 'master'
+gem 'sprockets-rails', '>= 3.1.0'
+```
+
+If you rely on `sass-rails`, make sure it is '>= 5.0.6', otherwise sprockets will complain.
+
+Then, in your `application.rb`:
+
+```ruby
+config.assets.configure do |env|
+  env.register_exporter %w(text/css application/javascript image/svg+xml), Sprockets::Exporters::BrotliExporter
+end
+```
+
+`config.assets` is actually a `Sprockets::Environment`.
+
+Now we need to set up nginx. For this tutorial, I will use Passenger and Ubuntu 16.04, but it can be anything, really.
+
+Follow the steps at [Installing NGINX open source](https://www.nginx.com/resources/admin-guide/installing-nginx-open-source/), but stop before the Configuring the Build Options step.
+
+We need to add two modules to nginx, [Passenger](https://www.phusionpassenger.com) and [ngx_brotli](https://github.com/google/ngx_brotli).
+
+You need to make sure Passenger is installed on your system. Here is a guide for that: [Installing Passenger](https://www.phusionpassenger.com/library/install/nginx/install/oss/).
+
+Then, download ngx_brotli and libbrotli.
+
+```bash
+$ git clone https://github.com/bagder/libbrotli
+$ git clone https://github.com/google/ngx_brotli
+```
+
+Once you have done all of that, your folder should look like this:
+
+```bash
+$ ls
+libbrotli  nginx-1.10.1  ngx_brotli  pcre-8.39  zlib-1.2.8
+```
+
+Execute these commands to install libbrotli:
+
+```bash
+$ cd libbrotli
+$ ./autogen.sh
+$ ./configure
+$ make
+$ sudo make install
+```
+
+And these to install nginx, finally:
+$ cd nginx-1.10.1
+$ ./configure --prefix=/etc/nginx --with-http_ssl_module --with-pcre=../pcre-8.39 --with-zlib=../zlib-1.2.8 --with-http_v2_module --with-http_gzip_static_module --add-module=$(passenger-config --nginx-addon-dir) --add-module=../ngx_brotli
+$ make
+$ sudo make install
+```
+
+Now nginx should be installed in `/etc/nginx`. Passenger and ngx_brotli are ready to be used (along with HTTP/2, SSL and gzip)
+
+Now edit a file in `/etc/nginx/sites-enabled`. I called it `appetite.conf`:
+
+```
+server {
+    listen 443 ssl http2;
+    server_name appetite.gdn;
+
+    root /home/apps/appetite/current/public;
+
+    ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+    ssl_prefer_server_ciphers on;
+    ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+    ssl_certificate /etc/letsencrypt/live/appetite.gdn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/appetite.gdn/privkey.pem;
+
+    gzip on;
+    gzip_http_version 1.1;
+    gzip_vary on;
+    gzip_comp_level 1;
+    gzip_proxied any;
+    gzip_types text/plain text/css text/html application/json application/javascript application/x-javascript text/javascript;
+
+    brotli on;
+    brotli_types text/plain text/css text/html application/json application/javascript application/x-javascript text/javascript;
+    brotli_comp_level 1;
+
+    passenger_enabled on;
+
+    location /assets/ {
+        # gzip_static on;
+        brotli_static on;
+        expires max;
+        add_header Cache-Control public;
+    }
+}
+
+server {
+    listen 80;
+    server_name appetite.gdn www.appetite.gdn *.appetite.gdn;
+    return 301 https://appetite.gdn$request_uri;
+}
+```
+
+Maybe there's also OpenSSL in there, but by default it uses the system libraries. 
+
+[Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html
 
 https://github.com/google/ngx_brotli
