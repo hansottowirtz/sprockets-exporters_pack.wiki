@@ -19,7 +19,7 @@ With a new pull request of [Sprockets](https://github.com/rails/sprockets/pull/3
 To install this version of sprockets, you will need to add this to your `Gemfile`:
 
 ```ruby
-gem 'sprockets', github: 'hansottowirtz/sprockets'
+gem 'sprockets', github: 'hansottowirtz/sprockets', branch: 'exporting'
 gem 'sprockets-exporters', github: 'hansottowirtz/sprockets-exporters', branch: 'master'
 gem 'sprockets-rails', '>= 3.1.0'
 ```
