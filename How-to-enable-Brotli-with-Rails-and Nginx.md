@@ -103,10 +103,10 @@ server {
     gzip_vary on;
     gzip_comp_level 1;
     gzip_proxied any;
-    gzip_types text/plain text/css text/html application/json application/javascript application/x-javascript text/javascript;
+    gzip_types text/plain text/css application/json application/javascript application/x-javascript text/javascript;
 
     brotli on;
-    brotli_types text/plain text/css text/html application/json application/javascript application/x-javascript text/javascript;
+    brotli_types text/plain text/css application/json application/javascript application/x-javascript text/javascript;
     brotli_comp_level 1;
 
     location /assets/ {
@@ -136,16 +136,19 @@ If you want to test if it works, just run this script:
 #!/bin/bash
 
 echo none
-echo $(curl $LINK --silent --write-out "Size: %{size_download}\n" --output /dev/null)
+echo $(curl $LINK --silent --write-out "%{size_download}\n" --output /dev/null)
 
 echo gzip
-echo $(curl $LINK --silent -H "Accept-Encoding: gzip" --write-out "Size: %{size_download}\n" --output /dev/null)
+echo $(curl $LINK --silent -H "Accept-Encoding: gzip" --write-out "%{size_download}\n" --output /dev/null)
 
 echo br
-echo $(curl $LINK --silent -H "Accept-Encoding: br" --write-out "Size: %{size_download}\n" --output /dev/null)
+echo $(curl $LINK --silent -H "Accept-Encoding: br" --write-out "%{size_download}\n" --output /dev/null)
 
 echo gzip, br
-echo $(curl $LINK --silent -H "Accept-Encoding: gzip, br" --write-out "Size: %{size_download}\n" --output /dev/null)
+echo $(curl $LINK --silent -H "Accept-Encoding: gzip, br" --write-out "%{size_download}\n" --output /dev/null)
 ```
+
+The sizes should be:
+none > gzip > br and br = gzip, br
 
 [Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
