@@ -58,6 +58,8 @@ $ ls
 libbrotli  nginx-1.10.1  ngx_brotli  pcre-8.39  zlib-1.2.8
 ```
 
+Maybe there's also OpenSSL in there, but by default nginx uses the system libraries. 
+
 Execute these commands to install libbrotli:
 
 ```bash
@@ -69,6 +71,7 @@ $ sudo make install
 ```
 
 And these to install nginx, finally:
+```
 $ cd nginx-1.10.1
 $ ./configure --prefix=/etc/nginx --with-http_ssl_module --with-pcre=../pcre-8.39 --with-zlib=../zlib-1.2.8 --with-http_v2_module --with-http_gzip_static_module --add-module=$(passenger-config --nginx-addon-dir) --add-module=../ngx_brotli
 $ make
@@ -120,8 +123,6 @@ server {
 }
 ```
 
-Maybe there's also OpenSSL in there, but by default it uses the system libraries. 
+As you can see I used Let's Encrypt, Brotli only works on https! If it's just http, the `Accept-Encoding` header does not include `br`.
 
-[Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html
-
-https://github.com/google/ngx_brotli
+[Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
