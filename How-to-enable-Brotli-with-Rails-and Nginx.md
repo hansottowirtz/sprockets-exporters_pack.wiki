@@ -127,4 +127,22 @@ As you can see I used Let's Encrypt, Brotli only works on https! If it's just ht
 
 Now you can deploy your Rails app. Running `bundle exec rake assets:precompile` will also generate `.br` files, and those will be found by `brotli_static on;`
 
+If you want to test if it works, just run this script:
+
+```bash
+#!/bin/bash
+
+echo none
+echo $(curl $LINK --silent --write-out "Size: %{size_download}\n" --output /dev/null)
+
+echo gzip
+echo $(curl $LINK --silent -H "Accept-Encoding: gzip" --write-out "Size: %{size_download}\n" --output /dev/null)
+
+echo br
+echo $(curl $LINK --silent -H "Accept-Encoding: br" --write-out "Size: %{size_download}\n" --output /dev/null)
+
+echo gzip, br
+echo $(curl $LINK --silent -H "Accept-Encoding: gzip, br" --write-out "Size: %{size_download}\n" --output /dev/null)
+```
+
 [Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
