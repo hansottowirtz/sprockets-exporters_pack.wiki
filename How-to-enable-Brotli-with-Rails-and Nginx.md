@@ -71,7 +71,7 @@ $ sudo make install
 ```
 
 And these to install nginx, finally:
-```
+```bash
 $ cd nginx-1.10.1
 $ ./configure --prefix=/etc/nginx --with-http_ssl_module --with-pcre=../pcre-8.39 --with-zlib=../zlib-1.2.8 --with-http_v2_module --with-http_gzip_static_module --add-module=$(passenger-config --nginx-addon-dir) --add-module=../ngx_brotli
 $ make
@@ -82,7 +82,7 @@ Now nginx should be installed in `/etc/nginx`. Passenger and ngx_brotli are read
 
 Now edit a file in `/etc/nginx/sites-enabled`. I called it `appetite.conf`:
 
-```
+```nginx
 server {
     listen 443 ssl http2;
     server_name appetite.gdn;
@@ -124,5 +124,7 @@ server {
 ```
 
 As you can see I used Let's Encrypt, Brotli only works on https! If it's just http, the `Accept-Encoding` header does not include `br`.
+
+Now you can deploy your Rails app. Running `bundle exec rake assets:precompile` will also generate `.br` files, and those will be found by `brotli_static on;`
 
 [Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
