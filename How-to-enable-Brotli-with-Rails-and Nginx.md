@@ -89,6 +89,8 @@ server {
 
     root /home/apps/appetite/current/public;
 
+    passenger_enabled on;
+
     ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
     ssl_prefer_server_ciphers on;
     ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
@@ -106,10 +108,8 @@ server {
     brotli_types text/plain text/css text/html application/json application/javascript application/x-javascript text/javascript;
     brotli_comp_level 1;
 
-    passenger_enabled on;
-
     location /assets/ {
-        # gzip_static on;
+        gzip_static on;
         brotli_static on;
         expires max;
         add_header Cache-Control public;
