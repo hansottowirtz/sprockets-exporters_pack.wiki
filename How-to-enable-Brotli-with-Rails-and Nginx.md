@@ -128,6 +128,8 @@ As you can see I used Let's Encrypt, Brotli only works on https! If it's just ht
 
 Now you can deploy your Rails app. Running `bundle exec rake assets:precompile` will also generate `.br` files, and those will be found by `brotli_static on;`
 
+If you test this, you should turn `brotli off;` and `gzip off;`, otherwise the files will be compressed on the fly, but you won't notice the difference from the browser. It only requires a lot more CPU on the server.
+
 If you want to test if it works, just run this script:
 
 ```bash
