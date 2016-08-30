@@ -63,6 +63,7 @@ Maybe there's also OpenSSL in there, but by default nginx uses the system librar
 Execute these commands to install libbrotli:
 
 ```bash
+$ sudo apt-get install libtool autoconf automake
 $ cd libbrotli
 $ ./autogen.sh
 $ ./configure
