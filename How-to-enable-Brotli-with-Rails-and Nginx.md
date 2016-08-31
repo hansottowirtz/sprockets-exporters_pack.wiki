@@ -69,6 +69,7 @@ $ ./autogen.sh
 $ ./configure
 $ make
 $ sudo make install
+$ ldconfig
 ```
 
 And these to install nginx, finally:
