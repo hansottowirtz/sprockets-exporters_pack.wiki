@@ -1,4 +1,4 @@
-With Firefox, Chrome, Opera and Edge now supporting Brotli, this tutorial will explain how to make use of it with Rails.
+With Firefox, Chrome, Opera, Safari and Edge now supporting Brotli, this tutorial will explain how to make use of it with Rails.
 
 When you deploy a Rails app in production, you probably run `bundle exec rake assets:precompile`.
 
@@ -80,9 +80,11 @@ $ make
 $ sudo make install
 ```
 
+(Passenger and Nginx: [Installing Passenger as an Nginx module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html))
+
 Now nginx should be installed in `/etc/nginx`. Passenger and ngx_brotli are ready to be used (along with HTTP/2, SSL and gzip)
 
-Now edit a file in `/etc/nginx/sites-enabled`. I called it `appetite.conf`:
+Now edit a file in `/etc/nginx/sites-enabled`. I called it `ottomatisch.conf`:
 
 ```nginx
 server {
@@ -125,7 +127,7 @@ server {
 }
 ```
 
-As you can see I used Let's Encrypt, Brotli only works on https! If it's just http, the `Accept-Encoding` header does not include `br`.
+As you can see I used Let's Encrypt, Brotli only works with https! If it's just http, the `Accept-Encoding` header does not include `br`.
 
 Now you can deploy your Rails app. Running `bundle exec rake assets:precompile` will also generate `.br` files, and those will be found by `brotli_static on;`
 
@@ -152,5 +154,3 @@ echo $(curl $LINK --silent -H "Accept-Encoding: gzip, br" --write-out "%{size_do
 ```
 
 The size of `br` should be the smallest, and equal to `gzip, br`.
-
-[Installing Passenger as an Nginx module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
