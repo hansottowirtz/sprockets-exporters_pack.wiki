@@ -138,7 +138,7 @@ If you want to test if it works, just run this script:
 ```bash
 #!/bin/bash
 
-export LINK='https://ottomatisch.be'
+export LINK='https://ottomatisch.be/assets/...'
 
 echo none
 echo $(curl $LINK --silent --write-out "%{size_download}\n" --output /dev/null)
