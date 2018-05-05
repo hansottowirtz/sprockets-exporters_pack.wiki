@@ -30,7 +30,7 @@ Then, in your `application.rb`:
 
 ```ruby
 config.assets.configure do |env|
-  env.register_exporter %w(text/css application/javascript image/svg+xml), Sprockets::Exporters::BrotliExporter
+  env.register_exporter %w(text/css application/javascript image/svg+xml), Sprockets::ExportersPack::BrotliExporter
 end
 ```
 
