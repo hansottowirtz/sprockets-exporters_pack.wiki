@@ -1,4 +1,4 @@
-With Firefox, Chrome and Opera now supporting Brotli, this tutorial will explain how to make use of it with Rails.
+With Firefox, Chrome, Opera and Edge now supporting Brotli, this tutorial will explain how to make use of it with Rails.
 
 When you deploy a Rails app in production, you probably run `bundle exec rake assets:precompile`.
 
@@ -12,16 +12,16 @@ In Nginx, when you have `gzip_static on;`, that's exactly what happens. When it 
 
 If the file isn't there, it will just send the `application-4..3.js` file, without the `Content-Encoding` header. (Except if you use `gzip on;`, then it will compress the `application-4..3.js` on the fly).
 
-The newer browsers will send a longer header: `Accept-Encoding: gzip, br`. Now we can choose.
+The newer browsers will send a longer header: `Accept-Encoding: gzip, br`. Now the server can choose if it wants to send a gzip or a brotli compressed file.
 
 With a new pull request of [Sprockets](https://github.com/rails/sprockets/pull/372), you can now hook into the precompiling process by adding an Exporter.
 
 To install this version of sprockets, you will need to add this to your `Gemfile`:
 
 ```ruby
-gem 'sprockets', github: 'hansottowirtz/sprockets', branch: 'exporting'
-gem 'sprockets-exporters', github: 'hansottowirtz/sprockets-exporters', branch: 'master'
+gem 'sprockets', '>= 4.0.0.beta3', github: 'rails/sprockets'
 gem 'sprockets-rails', '>= 3.1.0'
+gem 'sprockets-exporters_pack', '~> 0.1.2'
 ```
 
 If you rely on `sass-rails`, make sure it is `>= 5.0.6`, otherwise sprockets will complain.
@@ -87,17 +87,17 @@ Now edit a file in `/etc/nginx/sites-enabled`. I called it `appetite.conf`:
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name appetite.gdn;
+    server_name ottomatisch.be;
 
-    root /home/apps/appetite/current/public;
+    root /home/apps/ottomatisch/current/public;
 
     passenger_enabled on;
 
     ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
     ssl_prefer_server_ciphers on;
     ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
-    ssl_certificate /etc/letsencrypt/live/appetite.gdn/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/appetite.gdn/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/ottomatisch.be/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ottomatisch.be/privkey.pem;
 
     gzip on;
     gzip_http_version 1.1;
@@ -112,7 +112,7 @@ server {
 
     location /assets/ {
         gzip_static on;
-        brotli_static on;
+        brotli_static on; # this will make nginx use the .br files
         expires max;
         add_header Cache-Control public;
     }
@@ -120,8 +120,8 @@ server {
 
 server {
     listen 80;
-    server_name appetite.gdn www.appetite.gdn *.appetite.gdn;
-    return 301 https://appetite.gdn$request_uri;
+    server_name ottomatisch.be www.ottomatisch.be *.ottomatisch.be;
+    return 301 https://ottomatisch.be$request_uri;
 }
 ```
 
@@ -136,6 +136,8 @@ If you want to test if it works, just run this script:
 ```bash
 #!/bin/bash
 
+export LINK='https://ottomatisch.be'
+
 echo none
 echo $(curl $LINK --silent --write-out "%{size_download}\n" --output /dev/null)
 
@@ -149,7 +151,6 @@ echo gzip, br
 echo $(curl $LINK --silent -H "Accept-Encoding: gzip, br" --write-out "%{size_download}\n" --output /dev/null)
 ```
 
-The sizes should be:
-none > gzip > br and br = gzip, br
+The size of `br` should be the smallest, and equal to `gzip, br`.
 
-[Installing Passenger as a module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
+[Installing Passenger as an Nginx module](https://www.phusionpassenger.com/library/install/nginx/install_as_nginx_module.html)
