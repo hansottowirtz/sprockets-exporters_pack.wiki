@@ -1,1 +1,1 @@
-Welcome to the sprockets-exporters wiki. I will post some tutorials here.
+The only tutorial is [How to enable Brotli with Rails and Nginx](https://github.com/hansottowirtz/sprockets-exporters_pack/wiki/How-to-enable-Brotli-with-Rails-and%C2%A0Nginx).
